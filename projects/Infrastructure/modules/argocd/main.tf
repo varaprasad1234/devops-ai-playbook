@@ -13,10 +13,10 @@ resource "kubernetes_namespace_v1" "monitoring" {
 terraform {
   required_providers {
     kubernetes = {
-      source  = "hashicorp/kubernetes"
+      source = "hashicorp/kubernetes"
     }
     helm = {
-      source  = "hashicorp/helm"
+      source = "hashicorp/helm"
     }
   }
 }
@@ -24,18 +24,20 @@ terraform {
 
 resource "helm_release" "argocd" {
   name       = "argocd"
+  chart      = "/home/vara/helm-charts/argo-cd-6.7.0.tgz"
   namespace  = kubernetes_namespace_v1.argocd.metadata[0].name
   repository = "https://argoproj.github.io/argo-helm"
-  chart      = "argo-cd"
-  version    = "6.7.0"
+  #chart      = "argo-cd"
+  version = "6.7.0"
 
+  timeout          = 1000
   create_namespace = false
 
   values = [
     yamlencode({
       server = {
         service = {
-          type = "ClusterIP" 
+          type = "ClusterIP"
         }
       }
       configs = {
@@ -48,14 +50,15 @@ resource "helm_release" "argocd" {
 }
 
 resource "helm_release" "monitoring" {
-  name       = "kube-prometheus-stack"
-  namespace  = kubernetes_namespace_v1.monitoring.metadata[0].name
+  name      = "kube-prometheus-stack"
+  chart     = "/home/vara/helm-charts/kube-prometheus-stack-56.21.0.tgz"
+  namespace = kubernetes_namespace_v1.monitoring.metadata[0].name
 
   repository = "https://prometheus-community.github.io/helm-charts"
-  chart      = "kube-prometheus-stack"
-  version    = "56.21.0"
+  #chart      = "kube-prometheus-stack"
+  version = "56.21.0"
 
-  timeout          = 600
+  timeout          = 1000
   create_namespace = false
 
   values = [

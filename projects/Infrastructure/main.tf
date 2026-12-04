@@ -1,19 +1,18 @@
 module "vpc" {
   source = "./modules/vpc"
 
-  vpc_name     = var.vpc_name
-  cidr_block   = var.vpc_cidr
-  subnet_cidrs = [for s in var.subnets : s.cidr_block]
+  vpc_name           = var.vpc_name
+  cidr_block         = var.vpc_cidr
+  subnet_cidrs       = [for s in var.subnets : s.cidr_block]
   availability_zones = [for s in var.subnets : s.availability_zone]
-  cluster_name     = var.cluster_name
+  cluster_name       = var.cluster_name
 }
-
 
 module "eks" {
   source = "./modules/eks"
 
-  cluster_name     = var.cluster_name
-  node_group_name  = var.node_group_name
+  cluster_name    = var.cluster_name
+  node_group_name = var.node_group_name
 
   instance_types = var.instance_types
   min_size       = var.min_size
@@ -21,6 +20,7 @@ module "eks" {
   max_size       = var.max_size
 
   subnet_ids = module.vpc.subnet_ids
+
   depends_on = [module.vpc]
 }
 
@@ -30,29 +30,53 @@ module "ecr" {
   repositories = var.repositories
 }
 
-
-data "aws_eks_cluster_auth" "eks" {
-  name = module.eks.cluster_name
-}
-
+# Kubernetes provider
 provider "kubernetes" {
-  alias                  = "eks"
-  host                   = module.eks.cluster_endpoint
-  cluster_ca_certificate = base64decode(module.eks.cluster_certificate_authority_data)
-  token                  = data.aws_eks_cluster_auth.eks.token
-}
-
-provider "helm" {
   alias = "eks"
 
-  kubernetes =  {
-    host                   = module.eks.cluster_endpoint
-    cluster_ca_certificate = base64decode(module.eks.cluster_certificate_authority_data)
-    token                  = data.aws_eks_cluster_auth.eks.token
+  host                   = module.eks.cluster_endpoint
+  cluster_ca_certificate = base64decode(module.eks.cluster_certificate_authority_data)
+
+  exec {
+    api_version = "client.authentication.k8s.io/v1beta1"
+    command     = "aws"
+
+    args = [
+      "eks",
+      "get-token",
+      "--cluster-name",
+      module.eks.cluster_name,
+      "--region",
+      "us-east-1"
+    ]
   }
 }
 
+# Helm provider
+provider "helm" {
+  alias = "eks"
 
+  kubernetes = {
+    host                   = module.eks.cluster_endpoint
+    cluster_ca_certificate = base64decode(module.eks.cluster_certificate_authority_data)
+
+    exec = {
+      api_version = "client.authentication.k8s.io/v1beta1"
+      command     = "aws"
+
+      args = [
+        "eks",
+        "get-token",
+        "--cluster-name",
+        module.eks.cluster_name,
+        "--region",
+        "us-east-1"
+      ]
+    }
+  }
+}
+
+# ArgoCD and Monitoring
 module "argocd" {
   source = "./modules/argocd"
 
@@ -63,4 +87,3 @@ module "argocd" {
 
   depends_on = [module.eks]
 }
-
