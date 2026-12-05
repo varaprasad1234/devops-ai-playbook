@@ -1,3 +1,4 @@
+
 #!/bin/bash
 
 set -euo pipefail
@@ -92,10 +93,7 @@ for REPO in "${!IMAGES[@]}"; do
     FILE="${IMAGES[$REPO]}"
     IMAGE_URI="${IMAGE_URIS[$REPO]}"
 
-    # Keep a backup before modifying the manifest.
-    cp "$FILE" "${FILE}.bak"
-
-    # Replace the existing image reference.
+    # Replace the existing image reference without creating backup files.
     IMAGE_URI="$IMAGE_URI" python3 - "$FILE" <<'PY'
 import os
 import re
@@ -143,4 +141,5 @@ grep -nE '^[[:space:]]*image:[[:space:]]*' \
     k8s/backend/product-service.yml
 
 echo
-echo "Backup files created with .bak extension."
+echo "All seven Kubernetes manifests updated successfully."
+
