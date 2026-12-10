@@ -34,3 +34,17 @@ Thumbs.db
 
 # Environment variables
 .env
+*.tfstate
+*.tfstate.*
+*.tfplan
+.terraform/
+*.safetensors
+*.gguf
+*.pt
+*.pth
+*.onnx
+*.safetensors
+*.gguf
+*.pt
+*.pth
+*.onnx

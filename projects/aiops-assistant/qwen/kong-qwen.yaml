@@ -1,0 +1,54 @@
+apiVersion: configuration.konghq.com/v1
+kind: KongPlugin
+metadata:
+  name: qwen-basic-auth
+  namespace: qwen
+plugin: basic-auth
+config:
+  hide_credentials: true
+---
+apiVersion: configuration.konghq.com/v1
+kind: KongPlugin
+metadata:
+  name: qwen-rate-limit
+  namespace: qwen
+plugin: rate-limiting
+config:
+  minute: 30
+  hour: 1000
+  policy: local
+  limit_by: consumer
+  fault_tolerant: true
+---
+apiVersion: configuration.konghq.com/v1
+kind: KongConsumer
+metadata:
+  name: qwen-user
+  namespace: qwen
+  annotations:
+    kubernetes.io/ingress.class: kong
+username: qwen-user
+credentials:
+  - qwen-basic-auth-credential
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: qwen-ingress
+  namespace: qwen
+  annotations:
+    konghq.com/plugins: qwen-basic-auth,qwen-rate-limit
+    konghq.com/strip-path: "false"
+spec:
+  ingressClassName: kong
+  rules:
+    - host: qwen.812949397331.realhandsonlabs.net
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: qwen-api
+                port:
+                  number: 8000

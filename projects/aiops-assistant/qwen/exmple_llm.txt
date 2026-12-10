@@ -1,0 +1,25 @@
+curl -X POST \
+https://qwen.767397768150.realhandsonlabs.net/v1/chat/completions \
+-H "Content-Type: application/json" \
+-d '{
+  "messages": [
+    {
+      "role": "user",
+      "content": "Explain Kubernetes architecture in five points"
+    }
+  ],
+  "max_new_tokens": 256,
+  "temperature": 0.7
+}'
+
+##from UI
+{
+  "messages": [
+    {
+      "role": "user",
+      "content": "Explain Kubernetes architecture in five points"
+    }
+  ],
+  "max_new_tokens": 256,
+  "temperature": 0.7
+}

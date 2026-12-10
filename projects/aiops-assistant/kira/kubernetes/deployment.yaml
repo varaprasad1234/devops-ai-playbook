@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kira-ui
+  namespace: kira
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: kira-ui
+
+  template:
+    metadata:
+      labels:
+        app: kira-ui
+
+    spec:
+      containers:
+        - name: kira-ui
+          image: 812949397331.dkr.ecr.us-east-1.amazonaws.com/enterprise-ai/kira-ui:v1
+
+          ports:
+            - containerPort: 8501
+              name: http
+
+          env:
+            - name: QWEN_API_URL
+              value: "http://qwen-api.qwen.svc.cluster.local:8000/v1/chat/completions"
+
+            - name: QWEN_HEALTH_URL
+              value: "http://qwen-api.qwen.svc.cluster.local:8000/readyz"
+
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+
+          readinessProbe:
+            httpGet:
+              path: /_stcore/health
+              port: 8501
+            initialDelaySeconds: 15
+            periodSeconds: 10
+
+          livenessProbe:
+            httpGet:
+              path: /_stcore/health
+              port: 8501
+            initialDelaySeconds: 30
+            periodSeconds: 20
