@@ -101,7 +101,7 @@ resource "helm_release" "loki" {
   chart      = "loki"
   namespace  = kubernetes_namespace.observability.metadata[0].name
   version    = "6.10.0"
-  depends_on = [helm_release.aws_lb_controller]
+  #  depends_on = [helm_release.aws_lb_controller]
 
   set {
     name  = "deploymentMode"
